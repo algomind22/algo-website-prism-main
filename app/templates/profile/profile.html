@@ -6,10 +6,12 @@
 
   <script>
     function updateProfile() {
-      let username = $("#username").val();
-      if (username === "") {
-        username = $("#username").attr("placeholder");
-      }
+      let username = $("#username").val() || $("#username").attr("placeholder");
+      let first_name = $("#first_name").val() || $("#first_name").attr("placeholder");
+      let last_name = $("#last_name").val() || $("#last_name").attr("placeholder");
+      let phone = $("#phone").val() || $("#phone").attr("placeholder");
+      let address = $("#address").val() || $("#address").attr("placeholder");
+      
       let file = $("#profile")[0].files[0];
       let form_data = new FormData();
 
@@ -19,6 +21,10 @@
         console.log("Uploading file:", file.name, file.size, "bytes");
       }
       form_data.append("username", username);
+      form_data.append("first_name", first_name);
+      form_data.append("last_name", last_name);
+      form_data.append("phone", phone);
+      form_data.append("address", address);
 
       $.ajax({
         type: "POST",
@@ -78,11 +84,11 @@
 <body>
   {% set show_dashboard_menu = false %}
   {% include 'component/navbar.html' %}
-  <div class="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-950">
+  <div class="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-950 py-8">
     <div data-aos="fade-down" data-aos-easing="linear" data-aos-duration="1000"
-      class="w-full max-w-sm p-4 bg-white border border-gray-200 rounded-lg shadow sm:p-6 md:p-8 dark:bg-gray-900 dark:border-gray-700">
+      class="w-full max-w-2xl p-6 bg-white border border-gray-200 rounded-lg shadow sm:p-8 md:p-10 dark:bg-gray-900 dark:border-gray-700">
       <form class="space-y-6" action="#">
-        <h5 class="text-xl font-medium text-gray-900 dark:text-white">
+        <h5 class="text-2xl font-medium text-gray-900 dark:text-white">
           Profile {{ user_info.username }}
         </h5>
         <div class="flex flex-col items-center space-y-4">
@@ -91,6 +97,7 @@
             src="{% if user_info.profilePict and user_info.profilePict.startswith('http') %}{{ user_info.profilePict }}{% else %}/assets/{{ user_info.profilePict|default('profiles/default.png') }}{% endif %}"
             alt="Profile Picture"
             onerror="this.src='https://ui-avatars.com/api/?name={{ user_info.username|default('User') }}&background=0891b2&color=fff&size=128'" />
+          <p class="text-sm text-gray-500 dark:text-gray-400">Click to upload a new profile picture</p>
         </div>
         <div>
           <label for="profile-picture" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
@@ -99,14 +106,54 @@
           <input type="file" id="profile" name="profile" accept="image/*" onchange="previewImage(this)"
             class="block w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-cyan-500 cursor-pointer focus:outline-none focus:ring-cyan-500 focus:border-cyan-500 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600" />
         </div>
+
+        <!-- User Information Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="first_name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+              First Name
+            </label>
+            <input type="text" name="first_name" id="first_name"
+              class="bg-gray-50 border border-cyan-500 text-gray-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600"
+              placeholder="{{ user_info.first_name|default('') }}" />
+          </div>
+          <div>
+            <label for="last_name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+              Last Name
+            </label>
+            <input type="text" name="last_name" id="last_name"
+              class="bg-gray-50 border border-cyan-500 text-gray-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600"
+              placeholder="{{ user_info.last_name|default('') }}" />
+          </div>
+        </div>
+
         <div>
-          <label for="username" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Change your
-            Username</label>
+          <label for="username" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            Username
+          </label>
           <input type="text" name="username" id="username"
             class="bg-gray-50 border border-cyan-500 text-gray-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600"
             placeholder="{{ user_info.username }}" />
         </div>
-        <div class="flex justify-between gap-4">
+
+        <div>
+          <label for="phone" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            Phone Number
+          </label>
+          <input type="tel" name="phone" id="phone"
+            class="bg-gray-50 border border-cyan-500 text-gray-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600"
+            placeholder="{{ user_info.phone|default('') }}" />
+        </div>
+
+        <div>
+          <label for="address" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            Address
+          </label>
+          <textarea name="address" id="address" rows="3"
+            class="bg-gray-50 border border-cyan-500 text-gray-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600"
+            placeholder="{{ user_info.address|default('') }}"></textarea>
+        </div>
+        <div class="flex justify-between gap-4 pt-4">
           <button type="button" onclick="updateProfile()"
             class="w-full sm:w-auto text-white bg-cyan-500 hover:bg-cyan-600 focus:ring-4 focus:outline-none focus:ring-cyan-500 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-cyan-900 dark:hover:bg-cyan-600 dark:focus:ring-cyan-900">
             Update your Profile

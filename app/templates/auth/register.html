@@ -25,6 +25,9 @@
       let address = $("#address").val();
       let confirmPassword = $("#confirmPassword").val();
       let isChecked = $("#checkInput").prop("checked");
+      let firstName = $("#first_name").val();
+      let lastName = $("#last_name").val();
+      let phone = $("#phone").val();
 
       if (username === "") {
         $("#helpUsername")
@@ -181,6 +184,9 @@
           password: password,
           role: role,
           address: address,
+          first_name: firstName,
+          last_name: lastName,
+          phone: phone,
         },
         success: function (response) {
           if (response["exists"]) {
@@ -233,137 +239,142 @@
 </head>
 
 <body>
-  <div class="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-950">
-    <div data-aos="flip-left" data-aos-easing="ease-out-cubic" data-aos-duration="1000"
-      class="w-full max-w-sm p-4 bg-white border border-gray-200 rounded-lg shadow sm:p-6 md:p-8 dark:bg-gray-900 dark:border-gray-700">
-      <form class="space-y-6" action="#">
-        <h5 class="text-xl font-medium text-gray-900 dark:text-white">
-          User Registration - PRISM
-        </h5>
+  <div class="min-h-screen bg-gray-100 dark:bg-gray-950 px-6 py-8 flex items-center justify-center">
+    <div
+      class="w-full max-w-6xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow my-4">
+      <form class="space-y-6 p-8" onsubmit="event.preventDefault(); register();">
         <div>
-          <label for="username" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Username</label>
-          <input type="text" name="username" id="username"
-            class="bg-gray-50 border border-cyan-500 text-gray-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600"
-            placeholder="Insert username" />
-          <p id="helpUsername" class="help is-hidden text-sm mt-1 text-gray-500 dark:text-gray-500"></p>
+          <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">
+            User Registration – PRISM
+          </h1>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            Please complete the form below to create a new account
+          </p>
         </div>
-        <div>
-          <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Email</label>
-          <input type="email" name="email" id="email"
-            class="bg-gray-50 border border-cyan-500 text-gray-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600"
-            placeholder="Insert email" />
-          <p id="helpEmail" class="help is-hidden text-sm mt-1 text-gray-500 dark:text-gray-500"></p>
-        </div>
-        <!-- Tombol dropdown -->
-        <div class="relative">
-          <button id="dropdownRoleButton" type="button"
-            class="w-full text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-between dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-            <span id="selectedRoleText">Select Role</span>
-            <svg class="w-2.5 h-2.5 ms-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-              viewBox="0 0 10 6">
-              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="m1 1 4 4 4-4" />
-            </svg>
-          </button>
-          <input type="hidden" id="selectedRoleInput" name="role" />
-          <div id="dropdownRole"
-            class="z-10 hidden absolute w-full bg-white divide-y divide-gray-100 rounded-lg shadow-sm dark:bg-gray-700">
-            <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownRoleButton">
-              <li>
-                <a href="#" data-role="Admin"
-                  class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Admin</a>
-              </li>
-              <li>
-                <a href="#" data-role="User"
-                  class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">User</a>
-              </li>
-            </ul>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div>
+            <label for="first_name" class="block mb-2.5 text-sm font-medium text-gray-900 dark:text-white">First
+              name</label>
+            <input type="text" id="first_name"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full px-3 py-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              placeholder="John" required />
+          </div>
+          <div>
+            <label for="last_name" class="block mb-2.5 text-sm font-medium text-gray-900 dark:text-white">Last
+              Name</label>
+            <input id="last_name" type="text"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full px-3 py-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              placeholder="Doe" required>
+          </div>
+          <div>
+            <label for="phone" class="block mb-2.5 text-sm font-medium text-gray-900 dark:text-white">Phone
+              Number</label>
+            <input id="phone" type="tel"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full px-3 py-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              placeholder="08123456789" required>
+          </div>
+          <div>
+            <label for="username"
+              class="block mb-2.5 text-sm font-medium text-gray-900 dark:text-white">Username</label>
+            <input id="username" type="text"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full px-3 py-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              placeholder="Username" required>
+            <p id="helpUsername" class="text-sm text-red-500 mt-1"></p>
+          </div>
+          <div class="xl:col-span-2">
+            <label for="email" class="block mb-2.5 text-sm font-medium text-gray-900 dark:text-white">Email</label>
+            <input id="email" type="email"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full px-3 py-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              placeholder="email@example.com" required>
+            <p id="helpEmail" class="text-sm text-red-500 mt-1"></p>
           </div>
         </div>
-        <div>
-          <label for="address" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Address</label>
-          <input type="text" name="address" id="address"
-            class="bg-gray-50 border border-cyan-500 text-gray-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600"
-            placeholder="Insert user address" />
-          <p id="helpAddress" class="help is-hidden text-sm mt-1 text-gray-500 dark:text-gray-500"></p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="relative">
+            <label for="dropdownRoleButton"
+              class="block mb-2.5 text-sm font-medium text-gray-900 dark:text-white">Role</label>
+            <button type="button" id="dropdownRoleButton"
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 px-3 py-2.5 rounded-lg flex justify-between items-center text-sm leading-5">
+              <span id="selectedRoleText">Select Role</span>
+              <span>▼</span>
+            </button>
+            <input type="hidden" id="selectedRoleInput">
+            <div id="dropdownRole"
+              class="hidden absolute w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg mt-1 z-10 border border-gray-200 dark:border-gray-600">
+              <a href="#" data-role="Admin"
+                class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white">
+                Admin
+              </a>
+              <a href="#" data-role="User"
+                class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white">
+                User
+              </a>
+            </div>
+          </div>
+          <div>
+            <label for="address" class="block mb-2.5 text-sm font-medium text-gray-900 dark:text-white">Address</label>
+            <input id="address" type="text"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full px-3 py-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              placeholder="Full address" required>
+            <p id="helpAddress" class="text-sm text-red-500 mt-1"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="password"
+              class="block mb-2.5 text-sm font-medium text-gray-900 dark:text-white">Password</label>
+            <input id="password" type="password"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full px-3 py-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              placeholder="•••••••••" required>
+            <p id="helpPassword" class="text-sm text-red-500 mt-1"></p>
+          </div>
+          <div>
+            <label for="confirmPassword" class="block mb-2.5 text-sm font-medium text-gray-900 dark:text-white">Confirm
+              Password</label>
+            <input id="confirmPassword" type="password"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full px-3 py-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              placeholder="•••••••••" required>
+            <p id="helpConfirmPassword" class="text-sm text-red-500 mt-1"></p>
+          </div>
+        </div>
+        <div class="flex items-start">
+          <div class="flex items-center h-5">
+            <input id="checkInput" type="checkbox" value=""
+              class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 dark:bg-gray-700 dark:border-gray-600 dark:focus:ring-blue-600 dark:ring-offset-gray-800"
+              required />
+          </div>
+          <label for="checkInput" class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+            I agree to
+            <a href="#" class="text-blue-600 hover:underline dark:text-blue-500">Terms</a>
+            &
+            <a href="#" class="text-blue-600 hover:underline dark:text-blue-500">Privacy Policy</a>
+          </label>
         </div>
         <div>
-          <label for="password" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password</label>
-          <input type="password" name="password" id="password" placeholder="••••••••"
-            class="bg-gray-50 border border-cyan-500 text-gray-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600" />
-          <p id="helpPassword" class="help is-hidden text-sm mt-1 text-gray-500 dark:text-gray-500">
-            Password must be 8-20 characters, numbers, or special characters
-            (!@#$%^&*)!
-          </p>
-        </div>
-        <div>
-          <label for="password" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Confirm
-            password</label>
-          <input type="password" name="confirmPassword" id="confirmPassword" placeholder="••••••••"
-            class="bg-gray-50 border border-cyan-500 text-gray-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 dark:bg-gray-800 dark:border-cyan-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-cyan-600 dark:focus:border-cyan-600" />
-          <p id="helpConfirmPassword" class="help is-hidden text-sm mt-1 text-gray-500 dark:text-gray-500">
-            Make sure the password entered is correct
-          </p>
-        </div>
-        <div class="text-sm font-medium text-gray-500 dark:text-gray-300">
-          <p class="cursor-default">
-            <input type="checkbox"
-              class="mr-2 peer dark:bg-gray-700 dark:border-cyan-700 checked:peer-checked:bg-cyan-700 checked:peer-checked:border-cyan-500"
-              id="checkInput" />
-            User agree to all
-            <a class="group text-cyan-500 transition-all duration-100 ease-in-out" href="#">
-              <span
-                class="cursor-pointer bg-left-bottom bg-gradient-to-r from-cyan-500 to-cyan-500 bg-[length:0%_2px] bg-no-repeat group-hover:bg-[length:100%_2px] transition-all duration-500 ease-out">
-                Terms
-              </span>
-            </a>
-            and
-            <a class="group text-cyan-500 transition-all duration-100 ease-in-out" href="#">
-              <span
-                class="cursor-pointer bg-left-bottom bg-gradient-to-r from-cyan-500 to-cyan-500 bg-[length:0%_2px] bg-no-repeat group-hover:bg-[length:100%_2px] transition-all duration-500 ease-out">
-                Privacy Policy
-              </span>
-            </a>
-          </p>
-        </div>
-        <div class="flex justify-between gap-4">
-          <button type="button" onclick="register()"
-            class="w-full sm:w-auto text-white bg-cyan-500 hover:bg-cyan-600 focus:ring-4 focus:outline-none focus:ring-cyan-500 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-cyan-900 dark:hover:bg-cyan-600 dark:focus:ring-cyan-900">
-            Register to New Account
-          </button>
-          <button type="button" onclick="window.history.back()"
-            class="w-full sm:w-auto text-cyan-500 border border-cyan-500 hover:border-cyan-700 hover:text-cyan-700 focus:ring-4 focus:outline-none focus:ring-cyan-500 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:text-cyan-700 dark:hover:text-cyan-500 dark:border-cyan-700 dark:hover:border-cyan-500 dark:focus:ring-cyan-700">
-            Back to Menu
+          <button type="submit"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+            Submit
           </button>
         </div>
       </form>
     </div>
   </div>
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script>
-    AOS.init();
     document.getElementById("dropdownRoleButton").addEventListener("click", function () {
       document.getElementById("dropdownRole").classList.toggle("hidden");
     });
 
-    document.querySelectorAll('#dropdownRole a').forEach(item => {
-      item.addEventListener('click', function (e) {
+    document.querySelectorAll("#dropdownRole a").forEach(item => {
+      item.addEventListener("click", function (e) {
         e.preventDefault();
-        const selectedRole = this.getAttribute("data-role");
-        document.getElementById("selectedRoleText").textContent = selectedRole;
-        document.getElementById("selectedRoleInput").value = selectedRole;
+        const role = this.getAttribute("data-role");
+        document.getElementById("selectedRoleText").textContent = role;
+        document.getElementById("selectedRoleInput").value = role;
         document.getElementById("dropdownRole").classList.add("hidden");
       });
     });
-
-    document.querySelector("form").addEventListener("submit", function (e) {
-      const roleValue = document.getElementById("selectedRoleInput").value;
-      if (!roleValue) {
-        e.preventDefault();
-        alert("Please select a role before submitting.");
-      }
-    });
   </script>
 </body>
+
 
 </html>

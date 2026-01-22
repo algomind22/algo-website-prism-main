@@ -28,9 +28,27 @@ def update_profile():
     token_receive = request.cookies.get("mytoken")
     try:
         payload = jwt.decode(token_receive, SECRET_KEY, algorithms=["HS256"])
-        username = request.form["username"]
         email = payload["id"]
-        newDoc = {"username": username}
+        
+        # Get all form data
+        username = request.form.get("username", "")
+        first_name = request.form.get("first_name", "")
+        last_name = request.form.get("last_name", "")
+        phone = request.form.get("phone", "")
+        address = request.form.get("address", "")
+        
+        # Build update document with only provided fields
+        newDoc = {}
+        if username:
+            newDoc["username"] = username
+        if first_name:
+            newDoc["first_name"] = first_name
+        if last_name:
+            newDoc["last_name"] = last_name
+        if phone:
+            newDoc["phone"] = phone
+        if address:
+            newDoc["address"] = address
         
         if "filePict" in request.files:
             file = request.files["filePict"]
@@ -48,10 +66,14 @@ def update_profile():
                 
                 newDoc["profile"] = filename
                 newDoc["profilePict"] = gridfs_filename
-            
-        current_app.db.users.update_one(
-            {"email": payload["id"]}, {"$set": newDoc})
-        return jsonify({"msg": "Profile successfully updated!"})
+        
+        # Only update if there are fields to update
+        if newDoc:
+            current_app.db.users.update_one(
+                {"email": email}, {"$set": newDoc})
+            return jsonify({"msg": "Profile successfully updated!"})
+        else:
+            return jsonify({"msg": "No changes to update!"})
     except (jwt.ExpiredSignatureError, jwt.exceptions.DecodeError):
         return redirect(url_for("profile"))
 

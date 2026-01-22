@@ -53,10 +53,7 @@ def create_app():
     from .websockets.treatment_recommendation_socket import treatmentRecommendationSocketio
     app.register_blueprint(treatmentRecommendationSocketio)
     
-    # =========================================================================
     # PRELOAD ML MODELS AT STARTUP
-    # This eliminates the delay on first prediction request after cold start
-    # =========================================================================
     import threading
     def preload_ml_models():
         """Preload ML models in background thread to not block startup."""
@@ -74,5 +71,3 @@ def create_app():
     preload_thread.start()
     
     return app
-
-# app = create_app()

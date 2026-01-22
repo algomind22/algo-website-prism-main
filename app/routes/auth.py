@@ -66,6 +66,9 @@ def sign_up():
 @auth_.route("/sign-up/save", methods=["POST"])
 @token_required
 def sign_up_save():
+    first_name = request.form.get('first_name', '')
+    last_name = request.form.get('last_name', '')
+    phone = request.form.get('phone', '')
     username = request.form['username']
     email = request.form['email']
     password = request.form['password']
@@ -77,6 +80,9 @@ def sign_up_save():
     default_avatar = f"https://ui-avatars.com/api/?name={username}&background=0891b2&color=fff&size=128"
     
     doc = {
+        "first_name": first_name,
+        "last_name": last_name,
+        "phone": phone,
         "username": username,
         "email": email,
         "password": password_hash,

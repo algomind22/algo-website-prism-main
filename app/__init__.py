@@ -53,6 +53,11 @@ def create_app():
     from .websockets.treatment_recommendation_socket import treatmentRecommendationSocketio
     app.register_blueprint(treatmentRecommendationSocketio)
     
+    # Simple health check endpoint (no model loading)
+    @app.route('/health')
+    def health_check():
+        return {'status': 'ok', 'service': 'prism-api'}, 200
+    
     # PRELOAD ML MODELS AT STARTUP
     import threading
     def preload_ml_models():

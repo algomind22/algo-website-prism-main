@@ -21,7 +21,10 @@ MODEL_DIR = "app/data"
 MODEL_FILES = [
     "best_agent_ensemble.pt",
     "best_ae_mimic.pth",
-    "best_bc_mimic.pth"
+    "best_bc_mimic.pth",
+    "phys_actionsb.npy",
+    "agent_actionsb.npy",
+    "phys_bQ.npy"
 ]
 
 def main():

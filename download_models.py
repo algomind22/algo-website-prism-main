@@ -14,7 +14,9 @@ FILES = [
     'best_bc_mimic.pth',          # 0.3 MB - Behavior Cloning
     'phys_actionsb.npy',          # 0.4 MB - Physician policy actions
     'agent_actionsb.npy',         # 0.4 MB - Agent policy actions
-    'phys_bQ.npy'                 # 0.2 MB - Physician Q-values
+    'phys_bQ.npy',                # 0.2 MB - Physician Q-values
+    'action_norm_stats.pkl',      # <1 KB - Action normalization stats
+    'state_norm_stats.pkl'        # <1 KB - State normalization stats
 ]
 
 def main():

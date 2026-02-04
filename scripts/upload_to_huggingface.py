@@ -24,7 +24,9 @@ MODEL_FILES = [
     "best_bc_mimic.pth",
     "phys_actionsb.npy",
     "agent_actionsb.npy",
-    "phys_bQ.npy"
+    "phys_bQ.npy",
+    "action_norm_stats.pkl",
+    "state_norm_stats.pkl"
 ]
 
 def main():
@@ -42,7 +44,8 @@ def main():
             return
         
         file_size = os.path.getsize(filepath)
-        if file_size < 1000:  # LFS pointer
+        # Skip LFS check for .pkl files (they're legitimately small)
+        if file_size < 1000 and not filename.endswith('.pkl'):  
             print(f"⚠️  {filename}: {file_size} bytes (looks like LFS pointer!)")
             print(f"   Please run 'git lfs pull' to get actual file")
             return

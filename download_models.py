@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Download models from Hugging Face during Docker build"""
+"""Download models from Hugging Face during Docker build
+Updated: 2026-02-04 15:42 - Include .npy files for physician policy
+"""
 import os
 import sys
 from huggingface_hub import hf_hub_download
@@ -7,12 +9,12 @@ from huggingface_hub import hf_hub_download
 REPO_ID = 'alghzlee/sepsis-treatment-model'
 LOCAL_DIR = 'app/data'
 FILES = [
-    'best_agent_ensemble.pt',
-    'best_ae_mimic.pth', 
-    'best_bc_mimic.pth',
-    'phys_actionsb.npy',
-    'agent_actionsb.npy',
-    'phys_bQ.npy'
+    'best_agent_ensemble.pt',    # 121.9 MB - Main SAC model
+    'best_ae_mimic.pth',          # 0.1 MB - AutoEncoder
+    'best_bc_mimic.pth',          # 0.3 MB - Behavior Cloning
+    'phys_actionsb.npy',          # 0.4 MB - Physician policy actions
+    'agent_actionsb.npy',         # 0.4 MB - Agent policy actions
+    'phys_bQ.npy'                 # 0.2 MB - Physician Q-values
 ]
 
 def main():

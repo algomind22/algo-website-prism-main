@@ -286,7 +286,7 @@ def get_physpol():
     global _cached_physpol
     if _cached_physpol is None:
         print("[Model Cache] Loading physician policy data...")
-        _cached_physpol = np.load('app/data/phys_actionsb.npy')
+        _cached_physpol = np.load('app/data/phys_actionsb.npy', allow_pickle=True)
         print(f"[Model Cache] Physician policy loaded: {_cached_physpol.shape}")
     return _cached_physpol
 

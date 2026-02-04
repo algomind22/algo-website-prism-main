@@ -32,7 +32,8 @@ COPY --from=css-builder /build/app/static/src/css/output.css ./app/static/src/cs
 # Test imports at build time
 RUN python -c "print('Build test: imports OK')"
 
-EXPOSE 5001
+# Railway provides PORT env var dynamically
+EXPOSE ${PORT:-5001}
 
-# Simple gunicorn start - no shell wrapper
-CMD ["gunicorn", "--worker-class", "eventlet", "-w", "1", "--bind", "0.0.0.0:5001", "--timeout", "120", "--log-level", "debug", "--access-logfile", "-", "--error-logfile", "-", "wsgi:app"]
+# Use shell form to expand PORT env var at runtime
+CMD gunicorn --worker-class eventlet -w 1 --bind 0.0.0.0:${PORT:-5001} --timeout 120 --log-level info --access-logfile - --error-logfile - wsgi:app

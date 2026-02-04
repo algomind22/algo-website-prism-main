@@ -54,5 +54,10 @@ tests/
 *_test.py
 test_*.py
 
-.md
-.png
+# Media files (not needed in production)
+*.md
+*.png
+*.jpg
+*.jpeg
+*.gif
+!app/static/src/images/assets/*

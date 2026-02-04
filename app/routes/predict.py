@@ -4,12 +4,62 @@ import pickle
 import pandas as pd
 import os
 import torch
+from huggingface_hub import hf_hub_download
 from app.data.SAC_deepQnet import EnsembleSAC, AutoEncoder
 from app.services.treatment_recommendation_service import physicianAction, aiRecommendation
 from app.middleware.authenticate import token_required
 
 predict_ = Blueprint('predict', __name__)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+# Hugging Face Configuration
+HF_REPO_ID = os.getenv('HF_REPO_ID', 'alghzlee/sepsis-treatment-model')
+HF_TOKEN = os.getenv('HF_TOKEN', None)  # Optional for private repos
+
+def download_model_from_hf(filename, local_dir='app/data'):
+    """
+    Download model dari Hugging Face jika belum ada di local.
+    
+    Args:
+        filename: Nama file di HF repo (e.g., 'best_agent_ensemble.pt')
+        local_dir: Directory local untuk save file
+    
+    Returns:
+        local_path: Path ke file yang sudah di-download
+    """
+    local_path = os.path.join(local_dir, filename)
+    
+    # Check if file already exists and is valid (not LFS pointer)
+    if os.path.exists(local_path):
+        file_size = os.path.getsize(local_path)
+        # LFS pointer files are typically < 200 bytes
+        if file_size > 1000:  # File is real, not pointer
+            print(f"[HF] Model already exists: {local_path} ({file_size/1024/1024:.1f} MB)")
+            return local_path
+        else:
+            print(f"[HF] Detected LFS pointer ({file_size} bytes), will download actual file...")
+    
+    # Download from Hugging Face
+    try:
+        print(f"[HF] Downloading {filename} from Hugging Face...")
+        downloaded_path = hf_hub_download(
+            repo_id=HF_REPO_ID,
+            filename=filename,
+            token=HF_TOKEN,
+            cache_dir=None,  # Use HF default cache
+            local_dir=local_dir,
+            local_dir_use_symlinks=False  # Copy actual file, not symlink
+        )
+        file_size = os.path.getsize(downloaded_path)
+        print(f"[HF] ✓ Downloaded successfully: {downloaded_path} ({file_size/1024/1024:.1f} MB)")
+        return downloaded_path
+    except Exception as e:
+        print(f"[HF] ⚠ Warning: Could not download from Hugging Face: {e}")
+        print(f"[HF] Will attempt to use local file: {local_path}")
+        if os.path.exists(local_path):
+            return local_path
+        else:
+            raise FileNotFoundError(f"Model file not found: {local_path}. Please upload to Hugging Face or run 'git lfs pull'.")
 
 def inverse_transform_action(action_norm, action_stats):
     """
@@ -62,6 +112,9 @@ def load_model(model_path, device):
 
     print(f"\n[Loader] Loading model from: {model_path}")
     
+    # Download from Hugging Face if needed
+    model_path = download_model_from_hf(os.path.basename(model_path))
+    
     if not os.path.exists(model_path):
         raise FileNotFoundError(f"File model tidak ditemukan di: {model_path}")
 
@@ -78,9 +131,10 @@ def load_model(model_path, device):
     ae_model = AutoEncoder(input_dim=INPUT_DIM, hidden_dim=128, latent_dim=LATENT_DIM).to(device)
 
     # Load bobot yang sudah dilatih (dari tahap sebelumnya)
+    ae_path = download_model_from_hf('best_ae_mimic.pth')
     try:
         ae_model.load_state_dict(
-            torch.load('app/data/best_ae_mimic.pth', map_location=device)
+            torch.load(ae_path, map_location=device, weights_only=False)
         )
         print("✓ Pre-trained AutoEncoder loaded successfully.")
     except FileNotFoundError:

@@ -41,6 +41,9 @@ six==1.17.0
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.6.0+cpu
 
+# --- Model Storage ---
+huggingface_hub==0.28.1
+
 # --- Environment ---
 python-dotenv==1.0.1
 

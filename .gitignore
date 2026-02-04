@@ -3,6 +3,10 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# Large Model Files (stored in Hugging Face)
+app/data/*.pt
+app/data/*.pth
+
 # C extensions
 *.so
 

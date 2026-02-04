@@ -407,7 +407,7 @@ class SACAgent:
     def _load_stats(self):
         """Helper internal untuk memuat statistik normalisasi"""
         try:
-            with open('SACEnsemble-algorithm/state_norm_stats.pkl', 'rb') as f:
+            with open('app/data/state_norm_stats.pkl', 'rb') as f:
                 stats = pickle.load(f)
             print("✓ [SACAgent] State normalization stats loaded.")
             return stats

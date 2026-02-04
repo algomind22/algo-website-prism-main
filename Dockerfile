@@ -1,4 +1,5 @@
-# PRISM - Minimal Test Dockerfile
+# PRISM - Sepsis Treatment ML Platform
+# Updated: 2026-02-04 - Railway deployment with HF model loading
 
 FROM node:18-alpine AS css-builder
 WORKDIR /build

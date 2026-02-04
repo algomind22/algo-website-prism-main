@@ -32,34 +32,44 @@ def download_model_from_hf(filename, local_dir='app/data'):
     # Check if file already exists and is valid (not LFS pointer)
     if os.path.exists(local_path):
         file_size = os.path.getsize(local_path)
-        # LFS pointer files are typically < 200 bytes
-        if file_size > 1000:  # File is real, not pointer
-            print(f"[HF] Model already exists: {local_path} ({file_size/1024/1024:.1f} MB)")
-            return local_path
+        
+        # LFS pointer files are typically < 200 bytes and start with "version https://git-lfs"
+        if file_size < 1000:
+            with open(local_path, 'rb') as f:
+                header = f.read(50)
+                if b'version https://git-lfs' in header:
+                    print(f"[HF] Detected LFS pointer, removing and downloading from HF...")
+                    os.remove(local_path)
+                else:
+                    # Small but valid file (like best_ae_mimic.pth ~128KB)
+                    print(f"[HF] Model exists: {local_path} ({file_size/1024:.1f} KB)")
+                    return local_path
         else:
-            print(f"[HF] Detected LFS pointer ({file_size} bytes), will download actual file...")
+            # Large file, likely valid
+            print(f"[HF] Model exists: {local_path} ({file_size/1024/1024:.1f} MB)")
+            return local_path
     
     # Download from Hugging Face
     try:
-        print(f"[HF] Downloading {filename} from Hugging Face...")
+        print(f"[HF] Downloading {filename} from {HF_REPO_ID}...")
         downloaded_path = hf_hub_download(
             repo_id=HF_REPO_ID,
             filename=filename,
             token=HF_TOKEN,
             cache_dir=None,  # Use HF default cache
             local_dir=local_dir,
-            local_dir_use_symlinks=False  # Copy actual file, not symlink
+            local_dir_use_symlinks=False,  # Copy actual file, not symlink
+            force_download=True  # Force fresh download
         )
         file_size = os.path.getsize(downloaded_path)
-        print(f"[HF] ✓ Downloaded successfully: {downloaded_path} ({file_size/1024/1024:.1f} MB)")
+        print(f"[HF] ✓ Downloaded: {filename} ({file_size/1024/1024:.1f} MB)")
         return downloaded_path
     except Exception as e:
-        print(f"[HF] ⚠ Warning: Could not download from Hugging Face: {e}")
-        print(f"[HF] Will attempt to use local file: {local_path}")
-        if os.path.exists(local_path):
-            return local_path
-        else:
-            raise FileNotFoundError(f"Model file not found: {local_path}. Please upload to Hugging Face or run 'git lfs pull'.")
+        error_msg = f"Failed to download {filename} from Hugging Face: {str(e)}"
+        print(f"[HF] ❌ ERROR: {error_msg}")
+        print(f"[HF] Repo: {HF_REPO_ID}")
+        print(f"[HF] Check: 1) Repo exists 2) File uploaded 3) Network access")
+        raise FileNotFoundError(error_msg)
 
 def inverse_transform_action(action_norm, action_stats):
     """

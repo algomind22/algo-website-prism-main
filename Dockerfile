@@ -29,6 +29,10 @@ COPY wsgi.py .
 
 COPY --from=css-builder /build/app/static/src/css/output.css ./app/static/src/css/output.css
 
+# Remove Git LFS pointer files to force download from Hugging Face
+RUN find app/data -type f \( -name "*.pt" -o -name "*.pth" \) -size -1000c -delete && \
+    echo "Git LFS pointer files removed, will download from HF at runtime"
+
 # Test imports at build time
 RUN python -c "print('Build test: imports OK')"
 

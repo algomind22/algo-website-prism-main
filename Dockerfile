@@ -37,10 +37,10 @@ COPY --from=css-builder /build/app/static/src/css/output.css ./app/static/src/cs
 RUN python download_models.py || echo "WARNING: Model download failed, will retry at runtime"
 
 # Test imports at build time
-RUN python -c "print('Build test: imports OK')"
+RUN python -c "import flask; import torch; print('Build test: imports OK')"
 
-# Railway provides PORT env var dynamically
-EXPOSE ${PORT:-5001}
+# Railway provides PORT env var dynamically (defaults to 8080)
+EXPOSE 8080
 
-# Use shell form to expand PORT env var at runtime
-CMD gunicorn --worker-class eventlet -w 1 --bind 0.0.0.0:${PORT:-5001} --timeout 120 --log-level info --access-logfile - --error-logfile - wsgi:app
+# Start command - Railway will set PORT env var
+CMD gunicorn --worker-class eventlet -w 1 --bind 0.0.0.0:$PORT --timeout 120 --log-level debug --access-logfile - --error-logfile - wsgi:app

@@ -26,6 +26,7 @@ COPY app/ ./app/
 COPY config.py .
 COPY app.py .
 COPY wsgi.py .
+COPY download_models.py .
 
 COPY --from=css-builder /build/app/static/src/css/output.css ./app/static/src/css/output.css
 
@@ -33,17 +34,9 @@ COPY --from=css-builder /build/app/static/src/css/output.css ./app/static/src/cs
 RUN find app/data -type f \( -name "*.pt" -o -name "*.pth" \) -size -1000c -delete && \
     echo "Git LFS pointer files removed, will download from HF at build time"
 
-# Download models from Hugging Face during build (more reliable than runtime download)
-RUN python -c "\
-from huggingface_hub import hf_hub_download; \
-import os; \
-os.makedirs('app/data', exist_ok=True); \
-print('[Docker Build] Downloading models from Hugging Face...'); \
-hf_hub_download(repo_id='alghzlee/sepsis-treatment-model', filename='best_agent_ensemble.pt', local_dir='app/data', local_dir_use_symlinks=False); \
-hf_hub_download(repo_id='alghzlee/sepsis-treatment-model', filename='best_ae_mimic.pth', local_dir='app/data', local_dir_use_symlinks=False); \
-hf_hub_download(repo_id='alghzlee/sepsis-treatment-model', filename='best_bc_mimic.pth', local_dir='app/data', local_dir_use_symlinks=False); \
-print('[Docker Build] Models downloaded successfully!'); \
-"
+# Download ALL model files (including .npy) from Hugging Face during build
+# Updated: 2026-02-04 - Now includes phys_actionsb.npy, agent_actionsb.npy, phys_bQ.npy
+RUN python download_models.py || echo "WARNING: Model download failed, will retry at runtime"
 
 # Test imports at build time
 RUN python -c "print('Build test: imports OK')"

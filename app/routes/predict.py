@@ -102,18 +102,6 @@ def download_model_from_hf(filename, local_dir='app/data'):
                         return local_path
                 
                 raise FileNotFoundError(f"Failed to download {filename} after {max_retries} attempts: {error_msg}")
-            local_dir_use_symlinks=False,  # Copy actual file, not symlink
-            force_download=True  # Force fresh download
-        )
-        file_size = os.path.getsize(downloaded_path)
-        print(f"[HF] ✓ Downloaded: {filename} ({file_size/1024/1024:.1f} MB)")
-        return downloaded_path
-    except Exception as e:
-        error_msg = f"Failed to download {filename} from Hugging Face: {str(e)}"
-        print(f"[HF] ❌ ERROR: {error_msg}")
-        print(f"[HF] Repo: {HF_REPO_ID}")
-        print(f"[HF] Check: 1) Repo exists 2) File uploaded 3) Network access")
-        raise FileNotFoundError(error_msg)
 
 def inverse_transform_action(action_norm, action_stats):
     """

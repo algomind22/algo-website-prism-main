@@ -211,11 +211,6 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-# Dokumentasi
-*.md
-*.png
-
-
 # Docker
 # .dockerignore
 # Dockerfile*
@@ -223,6 +218,21 @@ __marimo__/
 
 # Development files
 *.docx
-*.ipynb
 tempCodeRunnerFile.py
 upload_csv_to_mongo.py
+upload_csv_files.ipynb
+
+# Logo files (can be stored elsewhere or added manually if needed)
+prism_logo_*.png
+
+# Documentation files (keep essential ones, add others as needed)
+ANALISIS_PREDICT_INDONESIA.md
+ERROR_ANALYSIS.md
+OPTIMIZATION_SUMMARY.md
+DEPLOYMENT_LOG.md
+RAILWAY_DEPLOYMENT_CHECKLIST.md
+RAILWAY_HF_FIX.md
+
+# macOS system files
+.DS_Store
+**/.DS_Store

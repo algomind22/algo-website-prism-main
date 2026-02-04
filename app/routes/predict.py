@@ -27,6 +27,7 @@ def download_model_from_hf(filename, local_dir='app/data'):
     Returns:
         local_path: Path ke file yang sudah di-download
     """
+    import time
     local_path = os.path.join(local_dir, filename)
     
     # Check if file already exists and is valid (not LFS pointer)
@@ -49,15 +50,58 @@ def download_model_from_hf(filename, local_dir='app/data'):
             print(f"[HF] Model exists: {local_path} ({file_size/1024/1024:.1f} MB)")
             return local_path
     
-    # Download from Hugging Face
-    try:
-        print(f"[HF] Downloading {filename} from {HF_REPO_ID}...")
-        downloaded_path = hf_hub_download(
-            repo_id=HF_REPO_ID,
-            filename=filename,
-            token=HF_TOKEN,
-            cache_dir=None,  # Use HF default cache
-            local_dir=local_dir,
+    # Download from Hugging Face with retry logic
+    max_retries = 3
+    retry_delay = 5
+    
+    for attempt in range(1, max_retries + 1):
+        try:
+            print(f"[HF] Downloading {filename} from {HF_REPO_ID} (attempt {attempt}/{max_retries})...")
+            
+            # Try download without force first (use cache if available)
+            downloaded_path = hf_hub_download(
+                repo_id=HF_REPO_ID,
+                filename=filename,
+                token=HF_TOKEN,
+                local_dir=local_dir,
+                local_dir_use_symlinks=False
+            )
+            
+            # Verify download success
+            if os.path.exists(downloaded_path):
+                file_size = os.path.getsize(downloaded_path)
+                if file_size > 1000:  # Valid file
+                    print(f"[HF] ✓ Downloaded: {filename} ({file_size/1024/1024:.1f} MB)")
+                    return downloaded_path
+                else:
+                    raise Exception(f"Downloaded file too small ({file_size} bytes), likely failed")
+            
+        except Exception as e:
+            error_msg = str(e)
+            print(f"[HF] ✗ Attempt {attempt} failed: {error_msg}")
+            
+            if attempt < max_retries:
+                print(f"[HF] Retrying in {retry_delay} seconds...")
+                time.sleep(retry_delay)
+                retry_delay *= 2  # Exponential backoff
+            else:
+                # Final attempt failed
+                print(f"[HF] ❌ All {max_retries} attempts failed")
+                print(f"[HF] Repository: https://huggingface.co/{HF_REPO_ID}")
+                print(f"[HF] File: {filename}")
+                print(f"[HF] Please verify:")
+                print(f"   1. Repository exists and is public")
+                print(f"   2. File '{filename}' is uploaded")
+                print(f"   3. Network connectivity to huggingface.co")
+                
+                # Last resort: check if file somehow exists after failed download
+                if os.path.exists(local_path):
+                    file_size = os.path.getsize(local_path)
+                    if file_size > 1000:
+                        print(f"[HF] ⚠️  Using existing file despite error: {local_path}")
+                        return local_path
+                
+                raise FileNotFoundError(f"Failed to download {filename} after {max_retries} attempts: {error_msg}")
             local_dir_use_symlinks=False,  # Copy actual file, not symlink
             force_download=True  # Force fresh download
         )

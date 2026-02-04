@@ -31,7 +31,19 @@ COPY --from=css-builder /build/app/static/src/css/output.css ./app/static/src/cs
 
 # Remove Git LFS pointer files to force download from Hugging Face
 RUN find app/data -type f \( -name "*.pt" -o -name "*.pth" \) -size -1000c -delete && \
-    echo "Git LFS pointer files removed, will download from HF at runtime"
+    echo "Git LFS pointer files removed, will download from HF at build time"
+
+# Download models from Hugging Face during build (more reliable than runtime download)
+RUN python -c "\
+from huggingface_hub import hf_hub_download; \
+import os; \
+os.makedirs('app/data', exist_ok=True); \
+print('[Docker Build] Downloading models from Hugging Face...'); \
+hf_hub_download(repo_id='alghzlee/sepsis-treatment-model', filename='best_agent_ensemble.pt', local_dir='app/data', local_dir_use_symlinks=False); \
+hf_hub_download(repo_id='alghzlee/sepsis-treatment-model', filename='best_ae_mimic.pth', local_dir='app/data', local_dir_use_symlinks=False); \
+hf_hub_download(repo_id='alghzlee/sepsis-treatment-model', filename='best_bc_mimic.pth', local_dir='app/data', local_dir_use_symlinks=False); \
+print('[Docker Build] Models downloaded successfully!'); \
+"
 
 # Test imports at build time
 RUN python -c "print('Build test: imports OK')"

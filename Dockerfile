@@ -30,12 +30,9 @@ COPY download_models.py .
 
 COPY --from=css-builder /build/app/static/src/css/output.css ./app/static/src/css/output.css
 
-# Remove Git LFS pointer files to force download from Hugging Face
-RUN find app/data -type f \( -name "*.pt" -o -name "*.pth" \) -size -1000c -delete && \
-    echo "Git LFS pointer files removed, will download from HF at build time"
-
-# Download ALL model files (including .npy) from Hugging Face during build
-# Updated: 2026-02-04 - Now includes phys_actionsb.npy, agent_actionsb.npy, phys_bQ.npy
+# Download ALL model files from Hugging Face during build
+# Models are now hosted entirely on HF Hub (no Git LFS)
+# Includes: .pt, .pth, .npy, and .pkl files
 RUN python download_models.py || echo "WARNING: Model download failed, will retry at runtime"
 
 # Test imports at build time

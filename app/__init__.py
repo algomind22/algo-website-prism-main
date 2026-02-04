@@ -58,21 +58,9 @@ def create_app():
     def health_check():
         return {'status': 'ok', 'service': 'prism-api'}, 200
     
-    # PRELOAD ML MODELS AT STARTUP
-    import threading
-    def preload_ml_models():
-        """Preload ML models in background thread to not block startup."""
-        try:
-            print("[Startup] Preloading ML models in background...")
-            from .routes.predict import get_model, get_physpol
-            get_model()  # Load SAC Ensemble model
-            get_physpol()  # Load physician policy
-            print("[Startup] ML models preloaded successfully!")
-        except Exception as e:
-            print(f"[Startup] Warning: ML model preload failed: {e}")
-    
-    # Start preloading in background thread
-    preload_thread = threading.Thread(target=preload_ml_models, daemon=True)
-    preload_thread.start()
+    # NOTE: Model preloading disabled for faster startup
+    # Models will be lazy-loaded on first prediction request
+    # This avoids Railway health check timeout with large models (122MB ensemble)
+    print("[Startup] Models will be loaded on-demand (lazy loading)")
     
     return app
